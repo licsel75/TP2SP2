@@ -1,0 +1,85 @@
+const dns = require("dns/promises");
+
+// Forzar servidores DNS: Google y Cloudflare
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
+
+const mongoose = require('mongoose');
+
+mongoose.connect('mongodb+srv://grupo-15:grupo-15@cluster0.blryo.mongodb.net/NodeMod3Cohorte5')
+   .then(() => console.log('Conexión exitosa a MongoDB'))
+    .catch(error => console.error('Error real:', error.message))
+     .catch(error => console.error('Error al conectar a MongoDB, error'));
+
+
+// 3. DEFINIR EL ESQUEMA Y MODELO
+const superheroSchema = new mongoose.Schema({
+  nombreSuperHeroe: { type: String, required: true },
+  nombreReal: { type: String, required: true },
+  edad: { type: Number, min: 0 },
+  planetaOrigen: { type: String, default: 'Desconocido' },
+  debilidad: String,
+  poderes: [String],
+  aliados: [String],
+  enemigos: [String],
+  createdAt: { type: Date, default: Date.now },
+  creador: String
+}, { collection: 'Grupo-15' }); // Reemplaza 'XX' por el número de tu grupo
+
+
+const SuperHero = mongoose.model('SuperHero', superheroSchema);
+
+
+
+
+// 4. MÉTODO INSERTAR
+async function insertSuperHero() {
+  const hero = new SuperHero({
+    nombreSuperHeroe: 'Spiderman_4',
+    nombreReal: 'Peter Parker',
+    edad: 25,
+    planetaOrigen: 'Tierra',
+    debilidad: 'Radioactiva',
+    poderes: ['Trepar paredes', 'Sentido arácnido', 'Super fuerza', 'Agilidad'],
+    aliados: ['Ironman'],
+    enemigos: ['Duende Verde'],
+    creador: 'Martin'
+  });
+  
+  await hero.save();
+  console.log('Superhéroe insertado:', hero);
+}
+// 5. MÉTODO ACTUALIZAR
+async function updateSuperHero(nombreSuperHeroe) {
+  const result = await SuperHero.updateOne(
+    { nombreSuperHeroe: nombreSuperHeroe },
+    { $set: { edad: 78 } }
+  );
+  console.log('Resultado de la actualización:', result);
+}
+
+// 6. MÉTODO ELIMINAR
+async function deleteSuperHero(nombreSuperHeroe) {
+  const result = await SuperHero.deleteOne({ 
+    nombreSuperHeroe: nombreSuperHeroe 
+  });
+  console.log('Superhéroe eliminado:', result);
+}
+
+
+
+// 7. MÉTODO BUSCAR
+async function findSuperHeroes() {
+  const heroes = await SuperHero.find({ 
+    planetaOrigen: 'Tierra' 
+  });
+  console.log('Superhéroes encontrados:', heroes);
+}
+
+
+
+
+
+//insertSuperHero();
+ // updateSuperHero('Spiderman');
+ //deleteSuperHero('Spiderman');
+ findSuperHeroes();
